@@ -1,7 +1,7 @@
 {
   "source": "Apple iTunes Lookup API",
   "country": "us",
-  "synced_at": "2026-11-16T11:31:22.316925+00:00",
+  "synced_at": "2026-11-23T12:56:28.328511+00:00",
   "apps": {
     "Muse": {
       "trackId": 6760173601,
@@ -9,8 +9,8 @@
       "sellerName": "Meta Platforms, Inc.",
       "bundleId": "com.facebook.hatch",
       "trackViewUrl": "https://apps.apple.com/us/app/muse-from-meta/id6760173601?uo=4",
-      "version": "16.0",
-      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/91/b8/2c/91b82cd3-b8aa-fa17-4641-77bc4fb0b132/HatchAppIconPublic-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg"
+      "version": "16.2",
+      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/80/26/47/80264783-e41c-97e5-f1ea-bc92f321b0fa/HatchAppIconPublic-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg"
     },
     "Manus": {
       "trackId": 6740909540,
@@ -18,8 +18,8 @@
       "sellerName": "BUTTERFLY EFFECT PTE. LTD.",
       "bundleId": "tech.butterfly.app",
       "trackViewUrl": "https://apps.apple.com/us/app/manus-ai-agent-automation/id6740909540?uo=4",
-      "version": "26.19.13",
-      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fa/98/ad/fa98add6-e466-e724-929f-b4e883214022/IconManus-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg"
+      "version": "26.19.16",
+      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6e/e7/ce/6ee7ce7e-97df-941b-2064-ac31f650e300/IconManus-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg"
     },
     "Grok": {
       "trackId": 6670324846,
@@ -36,8 +36,8 @@
       "sellerName": "BUTTERFLY EFFECT PTE. LTD.",
       "bundleId": "ai.manus.agents",
       "trackViewUrl": "https://apps.apple.com/us/app/cue-by-manus/id6808613358?uo=4",
-      "version": "26.18.15",
-      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c4/3a/28/c43a2818-a22e-6916-5470-b8334974c9f6/IconManusAgents-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg"
+      "version": "26.19.1",
+      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/05/0a/db/050adbfb-d7a5-3522-6a95-1f50adc46f28/IconManusAgents-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg"
     },
     "GrokBot": {
       "trackId": 6794501026,
@@ -45,8 +45,8 @@
       "sellerName": "X Corp.",
       "bundleId": "co.anysphere.sand",
       "trackViewUrl": "https://apps.apple.com/us/app/grok-bot/id6794501026?uo=4",
-      "version": "1.26.0",
-      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d9/24/5e/d9245e90-112e-2774-bf66-a29363a9acdd/app-0-0-1x_U007epad-0-0-0-1-0-0-0-85-220.png/512x512bb.jpg"
+      "version": "1.27.0",
+      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/57/4b/2e/574b2e19-0b92-089a-8cc6-b32db5da9c16/app-0-0-1x_U007epad-0-0-0-1-0-0-0-85-220.png/512x512bb.jpg"
     }
   }
 }
