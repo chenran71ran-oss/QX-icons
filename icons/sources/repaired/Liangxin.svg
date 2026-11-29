@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- 良心云：青绿色圆底 + 白色云朵 + 镂空爱心。与 icons/qx/contrast/Liangxin.svg、icons/qx/proxy/Liangxin.png 同一图形语言。 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1FB5B0"/>
+      <stop offset="1" stop-color="#006E73"/>
+    </linearGradient>
+  </defs>
+  <circle cx="54" cy="54" r="54" fill="url(#bg)"/>
+  <g transform="translate(54 56) scale(0.84) translate(-54 -54)">
+    <path d="M30 83a17 17 0 0 1-4-34 27 27 0 0 1 52 4 15 15 0 1 1 1 30Z" fill="#FFFFFF"/>
+    <path d="M52 76 40.2 64.6a7.6 7.6 0 0 1 11.8-9.5 7.6 7.6 0 0 1 11.8 9.5Z" fill="#00807F"/>
+  </g>
+</svg>

@@ -11,6 +11,8 @@ on:
       - "scripts/sync-ai-icons.py"
       - "scripts/render-muse-icon.py"
       - "scripts/generate-clash-transparent-icons.py"
+      - "scripts/generate-repaired-icons.py"
+      - "icons/sources/repaired/**"
       - "icons/sources/clash-transparent/**"
       - "icons/sources/Muse-official.svg"
 
@@ -22,12 +24,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Install Pillow
-        run: python -m pip install --quiet pillow cairosvg
+        run: python -m pip install --quiet pillow cairosvg pyoxipng
 
       - name: Generate RackNerd and RackSmart icons
         run: python scripts/generate-vps-icons.py
+
+      - name: Rebuild vector-repaired icons (Liangxin, Emby-Reverse)
+        run: python scripts/generate-repaired-icons.py
 
       - name: Sync Muse, Manus, Grok and official agent app icons
         run: python scripts/sync-ai-icons.py
@@ -38,7 +45,9 @@ jobs:
           from pathlib import Path
           import json, urllib.request, datetime, base64
           from PIL import Image, ImageOps, ImageFile, ImageDraw, ImageChops, ImageFont
-          ImageFile.LOAD_TRUNCATED_IMAGES = True
+          # Never decode truncated downloads/sources silently: a broken file
+          # must fail here instead of producing a blank icon.
+          ImageFile.LOAD_TRUNCATED_IMAGES = False
 
           ROOT = Path(".")
           APP_DIR = ROOT / "icons" / "apps"
@@ -307,7 +316,24 @@ jobs:
       - name: Generate transparent Clash app brand marks
         run: python scripts/generate-clash-transparent-icons.py
 
+      - name: Losslessly compress PNG (faster loading)
+        run: python scripts/optimize-png.py
+
+      # Quality gate: if any icon is broken, mis-sized, oversized or not
+      # transparent where required, the job stops here and nothing is pushed.
+      - name: Strict icon quality check
+        run: python scripts/check-icons.py --json icon-report.json
+
+      - name: Upload quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon-report
+          path: icon-report.json
+          if-no-files-found: ignore
+
       - name: Commit refreshed icons
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -317,5 +343,11 @@ jobs:
           else
             git commit -m "Sync latest App Store and utility icons [skip ci]"
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # [skip ci] commits do not trigger check-icons.yml, so purge here.
+      - name: Purge jsDelivr cache for changed icons
+        if: steps.commit.outputs.pushed == 'true'
+        run: git diff --name-only HEAD~1 HEAD -- icons | scripts/purge-jsdelivr.sh
 
