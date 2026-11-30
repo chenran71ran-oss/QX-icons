@@ -71,8 +71,10 @@ META = {'appstore': ROOT / 'icons/apps/appstore-meta.json', 'ai': ROOT / 'icons/
 VECTOR_MARKS = ['ChatGPT', 'Claude', 'Gemini', 'Manus', 'Grok', 'Google', 'Emby', 'Speedtest',
                 'Spotify', 'X', 'Telegram', 'Instagram', 'GitHub', 'Reddit', 'Netflix', 'TikTok', 'Muse']
 VARIANT_DIRS = ['glyph', 'solid', 'white', 'black', 'day-night', 'v14', 'contrast', 'brand', 'compact', 'rounded']
-# Day/night universal set (QX 108 + Clash 512), see build-universal-icons.py.
-UNIVERSAL_DIRS = [ROOT / 'icons/qx/universal', ROOT / 'icons/clash/universal']
+# Day/night universal set: official shape is checked on the Clash 512 files
+# (enough resolution for thin details); each QX 108 file is required by
+# check-universal.py to match its Clash twin, so it inherits the result.
+UNIVERSAL_DIRS = [ROOT / 'icons/clash/universal']
 
 SHAPE_PASS = 0.90       # IoU with the official silhouette (after weight tolerance)
 WEIGHT_DOWN = 2         # allowed thinning, px at the icon's own size
@@ -185,8 +187,8 @@ def references(name: str) -> list[tuple[str, str, np.ndarray]]:
 def candidates(path: Path) -> list[np.ndarray]:
     """Possible 'mark' layers of a themed icon: alpha, dark, light, coloured, non-tile."""
     im = rgba(path)
-    if im.width > 160:   # shape fidelity is judged at QX size; keeps large files fast
-        im = im.convert('RGBa').resize((108, 108), Image.Resampling.LANCZOS).convert('RGBA')
+    if im.width > 216:   # judge large (Clash 512) files at 216 px: detailed enough, still fast
+        im = im.convert('RGBa').resize((216, 216), Image.Resampling.LANCZOS).convert('RGBA')
     a = np.asarray(im).astype(int)
     vis = a[..., 3] > 127
     rgb = a[..., :3]

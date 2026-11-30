@@ -9,14 +9,14 @@
 > 所有图标都经过严格校验，标准见 [docs/ICON-QUALITY.md](docs/ICON-QUALITY.md)；最新审计见 [docs/icon-audit-2026-11-29.md](docs/icon-audit-2026-11-29.md)。
 > 官方图标（App Store artwork、品牌矢量）由 `scripts/verify-official-icons.py` 核对：身份固定、逐像素比对派生图、锁定矢量源、比对造型。
 
-## 推荐：白天 / 黑夜通用图标（uni-v1）
+## 推荐：白天 / 黑夜通用图标（uni-v2）
 
-每个 App 一个文件，浅色和深色界面都清晰；QX 版和 Clash 版用同一份官方矢量生成，样式一致。详见 [docs/UNIVERSAL-ICONS.md](docs/UNIVERSAL-ICONS.md)，对照图见 [docs/preview/universal-v1.png](docs/preview/universal-v1.png)。
+每个 App 一个文件，浅色和深色界面都清晰；QX 版和 Clash 版用同一份官方矢量生成，样式一致。详见 [docs/UNIVERSAL-ICONS.md](docs/UNIVERSAL-ICONS.md)，对照图见 [docs/preview/universal-v2.png](docs/preview/universal-v2.png)。
 
 | 客户端 | 路径 |
 |---|---|
-| Quantumult X（108×108，8 倍超采样） | `icons/qx/universal/<Name>-uni-v1.png` |
-| Clash（512×512） | `icons/clash/universal/<Name>-uni-v1.png` |
+| Quantumult X（108×108，8 倍超采样） | `icons/qx/universal/<Name>-uni-v2.png` |
+| Clash（512×512） | `icons/clash/universal/<Name>-uni-v2.png` |
 
 已覆盖：ChatGPT、Claude、Gemini、Google、Grok、Manus、Muse、Emby、GitHub、Instagram、Netflix、Reddit、Speedtest、Spotify、Telegram、TikTok、X、YouTube、Cue、GrokBot、GlobalSpeed。
 
