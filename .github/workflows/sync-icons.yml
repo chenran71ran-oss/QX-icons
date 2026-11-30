@@ -13,6 +13,7 @@ on:
       - "scripts/generate-clash-transparent-icons.py"
       - "scripts/generate-repaired-icons.py"
       - "scripts/generate-official-glyphs.py"
+      - "scripts/generate-grok-variants.py"
       - "icons/sources/repaired/**"
       - "icons/sources/clash-transparent/**"
       - "icons/sources/Muse-official.svg"
@@ -320,6 +321,9 @@ jobs:
 
       - name: Render official-geometry QX glyphs
         run: python scripts/generate-official-glyphs.py
+
+      - name: Redraw Grok theme variants from the official vector
+        run: python scripts/generate-grok-variants.py
 
       - name: Losslessly compress PNG (faster loading)
         run: python scripts/optimize-png.py

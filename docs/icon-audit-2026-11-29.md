@@ -98,20 +98,23 @@ EOF
 | QX 圆形 App 图标（`icons/qx/apps/`，含 Muse 官方 SVG 版） | ✅ 与官方原图逐像素一致，没有手改 |
 | Clash 透明标志（34 个） | ✅ 与固定版本的官方矢量渲染一致 |
 | 官方矢量源（17 个） | ✅ 已写入 SHA-256 锁定 |
-| 主题变体（81 个） | ✅ 68 个造型与官方一致；2 个只是线宽加粗（contrast 版 Grok、TikTok）；2 个已修复；9 个 Grok 待你决定 |
+| 主题变体（81 个） | ✅ 全部与官方造型一致（吻合度 ≥ 0.90）；其中 2 个已修复（glyph 版 Spotify、Telegram），10 个 Grok 已按官方矢量重绘 |
 | 上游镜像 | ⚠️ 4 个通用图标 404，已修复 |
 
 ### 已修复
 
-- **glyph 版 Spotify / Telegram 是手绘的近似图形**，不是官方造型（吻合度 0.62 / 0.77）：Spotify 的三条弧线粗细相同，官方是渐细的；Telegram 的纸飞机折线也不同。现由 `scripts/generate-official-glyphs.py` 直接截取 Simple Icons 官方路径里的镂空部分渲染。Spotify 颜色同步更新为当前品牌绿 `#1ED760`。
+- **glyph 版 Spotify / Telegram 是手绘的近似图形**，不是官方造型（吻合度 0.73 / 0.87，修复后 0.94 / 0.97）：Spotify 的三条弧线粗细相同，官方是渐细的；Telegram 的纸飞机折线也不同。现由 `scripts/generate-official-glyphs.py` 直接截取 Simple Icons 官方路径里的镂空部分渲染。Spotify 颜色同步更新为当前品牌绿 `#1ED760`。
 - **Oasisic 上游把 `General/` 改名为 `System/`**，所以 Auto、Blacklist、Global-1、Global-2 每周都下载失败，本地一直停在旧副本。我比对过，本地文件与上游新路径的文件逐字节相同。现已更新 URL。`Global01.png` 已从上游删除，`Global-2.png` 保留最后一份副本。
 
-### 待决定：Grok 主题变体
+### Grok 主题变体：已按官方矢量重绘
 
-glyph、solid、white、black、day-night、v14、brand、compact、rounded 这 9 个目录里的 Grok，都是从 App Store 位图描摹的：
+按你的决定，10 个主题目录（glyph、solid、white、black、day-night、v14、contrast、brand、compact、rounded）里的 Grok 都由 `scripts/generate-grok-variants.py` 从官方矢量直接绘制。各主题的颜色、尺寸、描边和底板，与同目录的 X、GitHub 等图标保持一致。
 
-- 与官方矢量（Lobe Icons；我核对过最新版，与本仓库固定的版本相同）相比，**环更细、比例不同**，吻合度 0.61–0.86；
-- 各目录之间的造型也不一致；
-- 部分边缘发虚，contrast 版斜线两端有毛边。
+**更正：** 我前一版报告说旧 Grok「吻合度 0.61–0.86，不是官方造型」，这个结论是错的，问题出在校验算法上：
 
-建议全部按官方矢量重绘，统一造型并提升清晰度。代价是外观会变成「粗环」版本，与你之前调过的样子不同，所以先登记为待办，等你确认。
+- 旧算法按外接框对齐图形。Grok 的斜线尖端极细，缩到 108px 后会淡出，外接框因此变小，比例被算错；
+- 新算法改为：在图标自身的尺寸和像素网格上重新渲染官方矢量，再做亚像素对齐和尺寸微调；
+- 按新算法，旧 Grok 的吻合度为 0.93–0.96，属于「接近官方但略有描摹偏差」，并非错误造型；
+- 重绘后为 0.96–0.995。描边和底板样式的上限本来就低一些，contrast 版为 0.92。
+
+重绘仍然带来了改进：边缘更锐利，各主题造型统一，每周同步可以自动重建。

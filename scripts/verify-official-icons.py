@@ -71,23 +71,14 @@ VECTOR_MARKS = ['ChatGPT', 'Claude', 'Gemini', 'Manus', 'Grok', 'Google', 'Emby'
                 'Spotify', 'X', 'Telegram', 'Instagram', 'GitHub', 'Reddit', 'Netflix', 'TikTok', 'Muse']
 VARIANT_DIRS = ['glyph', 'solid', 'white', 'black', 'day-night', 'v14', 'contrast', 'brand', 'compact', 'rounded']
 
-SHAPE_PASS = 0.88       # IoU with the official silhouette (after weight tolerance)
-WEIGHT_STEPS = 3        # allowed stroke weight change, in px at 96 px scale
+SHAPE_PASS = 0.90       # IoU with the official silhouette (after weight tolerance)
+WEIGHT_STEPS = 2        # allowed stroke weight change, in px at the icon's own size
 DERIVE_MEAN = 2.0       # mean |Δ| per channel (0-255) for re-derived renders
 DERIVE_P99 = 32         # 99th percentile |Δ|
 
 # Accepted deviations: path -> reason. Remove when fixed; --strict ignores it.
-GROK_TRACED = '由 App Store 位图描摹，与官方矢量（Lobe Icons，环更粗）造型不一致，且各主题之间也不一致；待你决定是否统一按官方矢量重绘'
 KNOWN = {
-    'icons/qx/glyph/Grok.png': GROK_TRACED,
-    'icons/qx/solid/Grok.png': GROK_TRACED,
-    'icons/qx/white/Grok.png': GROK_TRACED,
-    'icons/qx/black/Grok.png': GROK_TRACED,
-    'icons/qx/day-night/Grok.png': GROK_TRACED,
-    'icons/qx/v14/Grok.png': GROK_TRACED,
-    'icons/qx/brand/Grok.png': GROK_TRACED,
-    'icons/qx/compact/Grok.png': GROK_TRACED,
-    'icons/qx/rounded/Grok.png': GROK_TRACED,
+    # (none at the moment)
 }
 
 
@@ -150,12 +141,13 @@ def svg_source(name: str) -> Path:
     return ROOT / 'icons/sources/Muse-official.svg' if name == 'Muse' else VECTOR / f'{name}.svg'
 
 
-def svg_mask(name: str, px: int = 512) -> np.ndarray:
+def svg_alpha(name: str, px: int = 256) -> np.ndarray:
+    """Official mark as a float alpha map (0-255)."""
     text = re.sub(r' style="[^"]*"', '', svg_source(name).read_text()).replace('currentColor', '#000')
     if 'fill=' not in text.split('>', 1)[0]:
         text = text.replace('<svg ', '<svg fill="#000" ', 1)
     png = cairosvg.svg2png(bytestring=text.encode(), output_width=px, output_height=px)
-    return np.asarray(Image.open(BytesIO(png)).convert('RGBA'))[..., 3] > 127
+    return np.asarray(Image.open(BytesIO(png)).convert('RGBA'))[..., 3].astype(np.float32)
 
 
 def fill_holes(m: np.ndarray) -> np.ndarray:
@@ -164,30 +156,26 @@ def fill_holes(m: np.ndarray) -> np.ndarray:
     return m | (np.asarray(im)[1:-1, 1:-1] > 0)
 
 
-N = 96
+def moments(m: np.ndarray) -> tuple[float, float, float]:
+    ys, xs = np.nonzero(m)
+    cx, cy = xs.mean(), ys.mean()
+    return cx, cy, float(np.sqrt(((xs - cx) ** 2 + (ys - cy) ** 2).mean()))
 
 
-def normalise(m: np.ndarray) -> np.ndarray | None:
-    if not m.any():
-        return None
-    ys, xs = np.where(m)
-    m = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    im = Image.fromarray(m.astype(np.uint8) * 255).copy()
-    s = N / max(im.size)
-    im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.Resampling.BILINEAR)
-    canvas = Image.new('L', (N, N), 0)
-    canvas.paste(im, ((N - im.width) // 2, (N - im.height) // 2))
-    return np.asarray(canvas) > 127
+def references(name: str) -> list[tuple[str, str, np.ndarray]]:
+    """Official silhouette, plus its cut-outs (e.g. Spotify bars, Telegram plane).
 
-
-def references(name: str) -> list[np.ndarray]:
-    """Official silhouette, plus its cut-outs (e.g. Spotify bars, Telegram plane)."""
-    s = svg_mask(name)
-    holes = fill_holes(s) & ~s
-    refs = [normalise(s)]
-    if holes.sum() > s.sum() * 0.15:
-        refs.append(normalise(holes))
-    return [r for r in refs if r is not None]
+    Each entry is (name, layer, 256 px alpha) — the alpha is only used to
+    measure position and size; the comparison raster is re-rendered by cairo
+    at the candidate's own scale.
+    """
+    alpha = svg_alpha(name)
+    solid = alpha > 127
+    holes = fill_holes(solid) & ~solid
+    refs = [(name, 'solid', alpha)]
+    if holes.sum() > solid.sum() * 0.15:
+        refs.append((name, 'holes', holes.astype(np.float32) * 255))
+    return refs
 
 
 def candidates(path: Path) -> list[np.ndarray]:
@@ -200,18 +188,52 @@ def candidates(path: Path) -> list[np.ndarray]:
     layers = []
     if vis.mean() < 0.6:                       # not a full tile
         layers.append(vis)
-    layers += [vis & (lum < 110), vis & (lum >= 150), vis & (sat > 60)]
+    layers += [vis & (lum < 110), vis & (lum >= 150), vis & (sat > 60),
+               vis & ~((lum >= 225) & (sat < 30)),   # strip a white outline (contrast)
+               vis & ~((lum < 40) & (sat < 30))]     # strip a black outline
     if vis.any():
         cols, counts = np.unique(rgb[vis] // 16, axis=0, return_counts=True)
         dominant = cols[counts.argmax()] * 16 + 8
         layers.append(vis & (np.abs(rgb - dominant).sum(-1) > 90))
-    out = []
-    for layer in layers:
-        if layer.sum() > max(30, vis.sum() * 0.05) and layer.mean() < 0.6:
-            n = normalise(layer)
-            if n is not None:
-                out.append(n)
-    return out
+    return [layer for layer in layers
+            if layer.sum() > max(30, vis.sum() * 0.05) and layer.mean() < 0.6]
+
+
+_RENDER_CACHE: dict = {}
+
+
+def render_at(name: str, layer: str, px: int) -> Image.Image:
+    """Official mark rendered by cairo at px×px (same rasteriser as the icons)."""
+    key = (name, layer, px)
+    if key not in _RENDER_CACHE:
+        alpha = svg_alpha(name, px)
+        if layer == 'holes':
+            solid = alpha > 127
+            alpha = (fill_holes(solid) & ~solid).astype(np.float32) * 255
+        _RENDER_CACHE[key] = Image.fromarray(alpha.astype(np.float32))
+    return _RENDER_CACHE[key]
+
+
+def rasterise_like(ref, cand: np.ndarray, scale: float = 1.0,
+                   shift: tuple[float, float] = (0.0, 0.0)) -> np.ndarray:
+    """Render the official mark at the candidate's size and position, on its pixel grid.
+
+    Thin details fade exactly as they do in a real 108 px icon, so the
+    comparison measures geometry rather than resolution loss. Position and
+    size start from image moments; `scale` / `shift` refine them (faded thin
+    strokes bias the moments slightly).
+    """
+    name, layer, ref_alpha = ref
+    rcx, rcy, rr = moments(ref_alpha > 127)
+    ccx, ccy, cr = moments(cand)
+    px = max(8, round(ref_alpha.shape[0] * cr / rr * scale))
+    k = px / ref_alpha.shape[0]
+    small = render_at(name, layer, px)
+    dx, dy = ccx - rcx * k + shift[0], ccy - rcy * k + shift[1]
+    h, w = cand.shape
+    out = small.transform((w, h), Image.Transform.AFFINE, (1, 0, -dx, 0, 1, -dy),
+                          resample=Image.Resampling.BILINEAR)
+    return np.asarray(out) > 127
 
 
 def morph(m: np.ndarray, k: int) -> np.ndarray:
@@ -226,12 +248,23 @@ def iou(a: np.ndarray, b: np.ndarray) -> float:
     return float((a & b).sum() / max(1, (a | b).sum()))
 
 
-def shape_score(cands, refs) -> tuple[float, int]:
+SCALES = (0.94, 0.96, 0.98, 1.0, 1.02, 1.04, 1.06)
+SHIFTS = [(x, y) for x in (-0.5, 0, 0.5) for y in (-0.5, 0, 0.5)]
+
+
+def shape_score(cands, refs, refine: bool = True) -> tuple[float, int]:
+    """Best IoU over mark layers, references, fit refinement and stroke weight."""
     best = (0.0, 0)
     for c in cands:
         for r in refs:
+            # 1) refine size / sub-pixel position at the original weight
+            fit = max(((iou(c, rasterise_like(r, c, s, sh)), s, sh)
+                       for s in (SCALES if refine else (1.0,))
+                       for sh in (SHIFTS if refine else [(0, 0)])), key=lambda x: x[0])
+            native = rasterise_like(r, c, fit[1], fit[2])
+            # 2) tolerate an intentional stroke-weight change
             for k in range(-WEIGHT_STEPS, WEIGHT_STEPS + 1):
-                v = iou(c, morph(r, k))
+                v = iou(c, morph(native, k))
                 if v > best[0]:
                     best = (v, k)
     return best
@@ -362,7 +395,7 @@ def check_shapes(res: Result) -> None:
             rel = p.relative_to(ROOT).as_posix()
             c = candidates(p)
             own, k = shape_score(c, refs[name])
-            rival_score, rival = max((shape_score(c, refs[m])[0], m) for m in VECTOR_MARKS if m != name)
+            rival_score, rival = max((shape_score(c, refs[m], refine=False)[0], m) for m in VECTOR_MARKS if m != name)
             n += 1
             if own < SHAPE_PASS:
                 res.error(rel, f'与官方 {name} 图形吻合度 {own:.2f} < {SHAPE_PASS}：不是官方造型（重绘 / 变形）')
