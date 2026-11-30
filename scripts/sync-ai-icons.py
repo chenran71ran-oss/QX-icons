@@ -42,8 +42,14 @@ def main():
         fetched.append((name, item, artwork, image))
     for name, item, artwork, image in fetched:
         full = ImageOps.fit(image, (512, 512), method=Image.Resampling.LANCZOS)
-        full.save(app_dir / f'{name}.png', 'PNG', optimize=True)
-        full.convert('RGB').save(app_dir / f'{name}.jpg', 'JPEG', quality=95)
+        png_path = app_dir / f'{name}.png'
+        unchanged = False
+        if png_path.exists():
+            with Image.open(png_path) as old:
+                unchanged = old.convert('RGBA').tobytes() == full.tobytes()
+        if not unchanged:  # avoid weekly byte-only churn
+            full.save(png_path, 'PNG', optimize=True)
+            full.convert('RGB').save(app_dir / f'{name}.jpg', 'JPEG', quality=95)
         # Same 108px, 5px inset circular mask as sync-icons.yml.
         circle = ImageOps.fit(image, (108, 108), method=Image.Resampling.LANCZOS)
         mask = Image.new('L', (432, 432), 0)
@@ -56,8 +62,12 @@ def main():
             ['trackId', 'trackName', 'sellerName', 'bundleId', 'trackViewUrl', 'version']}
         metadata['apps'][name]['artworkUrl512'] = artwork
         print(f'Synced {name}: Clash PNG 512px / QX circular RGBA 108px')
-    (app_dir / 'ai-appstore-meta.json').write_text(
-        json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    meta_path = app_dir / 'ai-appstore-meta.json'
+    if meta_path.exists():
+        old = json.loads(meta_path.read_text(encoding='utf-8'))
+        if {k: v for k, v in old.items() if k != 'synced_at'} == {k: v for k, v in metadata.items() if k != 'synced_at'}:
+            metadata['synced_at'] = old.get('synced_at', metadata['synced_at'])  # nothing changed
+    meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     # Keep the sharper official SVG-derived Muse assets after artwork refresh.
     from runpy import run_path
     run_path(str(ROOT/'scripts/render-muse-icon.py'), run_name='__main__')

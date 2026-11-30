@@ -98,6 +98,16 @@ jobs:
                   data = r.read()
               if not data:
                   raise RuntimeError(f"empty response: {url}")
+              # Apple / mirrors re-encode identical artwork with new bytes; only
+              # write when the picture changed, so weekly runs don't churn.
+              if path.exists():
+                  try:
+                      import io
+                      with Image.open(io.BytesIO(data)) as new, Image.open(path) as old:
+                          if new.size == old.size and new.convert("RGBA").tobytes() == old.convert("RGBA").tobytes():
+                              return
+                  except Exception:
+                      pass
               path.write_bytes(data)
 
           meta = {
@@ -311,7 +321,12 @@ jobs:
 
           meta["utility_errors"] = utility_errors
           meta["qx_icon_format"] = "Policy icons: PNG 108x108 RGBA circular; server_remote icons: PNG 144x144 monochrome template masks"
-          (APP_DIR / "appstore-meta.json").write_text(
+          meta_path = APP_DIR / "appstore-meta.json"
+          if meta_path.exists():
+              old = json.loads(meta_path.read_text(encoding="utf-8"))
+              if {k: v for k, v in old.items() if k != "synced_at"} == {k: v for k, v in meta.items() if k != "synced_at"}:
+                  meta["synced_at"] = old.get("synced_at", meta["synced_at"])  # nothing changed
+          meta_path.write_text(
               json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8"
           )
