@@ -11,6 +11,11 @@ on:
       - "scripts/sync-ai-icons.py"
       - "scripts/render-muse-icon.py"
       - "scripts/generate-clash-transparent-icons.py"
+      - "scripts/generate-repaired-icons.py"
+      - "scripts/generate-official-glyphs.py"
+      - "scripts/generate-grok-variants.py"
+      - "scripts/build-universal-icons.py"
+      - "icons/sources/repaired/**"
       - "icons/sources/clash-transparent/**"
       - "icons/sources/Muse-official.svg"
 
@@ -22,12 +27,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Install Pillow
-        run: python -m pip install --quiet pillow cairosvg
+        run: python -m pip install --quiet pillow cairosvg pyoxipng numpy scipy
 
       - name: Generate RackNerd and RackSmart icons
         run: python scripts/generate-vps-icons.py
+
+      - name: Rebuild vector-repaired icons (Liangxin, Emby-Reverse)
+        run: python scripts/generate-repaired-icons.py
 
       - name: Sync Muse, Manus, Grok and official agent app icons
         run: python scripts/sync-ai-icons.py
@@ -38,7 +48,9 @@ jobs:
           from pathlib import Path
           import json, urllib.request, datetime, base64
           from PIL import Image, ImageOps, ImageFile, ImageDraw, ImageChops, ImageFont
-          ImageFile.LOAD_TRUNCATED_IMAGES = True
+          # Never decode truncated downloads/sources silently: a broken file
+          # must fail here instead of producing a blank icon.
+          ImageFile.LOAD_TRUNCATED_IMAGES = False
 
           ROOT = Path(".")
           APP_DIR = ROOT / "icons" / "apps"
@@ -86,6 +98,16 @@ jobs:
                   data = r.read()
               if not data:
                   raise RuntimeError(f"empty response: {url}")
+              # Apple / mirrors re-encode identical artwork with new bytes; only
+              # write when the picture changed, so weekly runs don't churn.
+              if path.exists():
+                  try:
+                      import io
+                      with Image.open(io.BytesIO(data)) as new, Image.open(path) as old:
+                          if new.size == old.size and new.convert("RGBA").tobytes() == old.convert("RGBA").tobytes():
+                              return
+                  except Exception:
+                      pass
               path.write_bytes(data)
 
           meta = {
@@ -126,10 +148,11 @@ jobs:
               "Korea.png": f"{base}/Country/Korea/Korea.png",
               "Turkey.png": f"{base}/Country/Turkey/Turkey.png",
               "China.png": f"{base}/Country/China/China.png",
-              "Auto.png": f"{base}/General/Auto/Auto.png",
-              "Blacklist.png": f"{base}/General/Blacklist/Blacklist.png",
-              "Global-1.png": f"{base}/General/Global/Global.png",
-              "Global-2.png": f"{base}/General/Global/Global01.png",
+              # Upstream moved General/ -> System/ (2026-10). Global01.png was
+              # removed upstream; icons/utility/Global-2.png keeps the last copy.
+              "Auto.png": f"{base}/System/Auto/Auto.png",
+              "Blacklist.png": f"{base}/System/Blacklist/Blacklist.png",
+              "Global-1.png": f"{base}/System/Global/Global.png",
               "Cryptocurrency.png": f"{base}/Crypto/Cryptocurrency/Cryptocurrency.png",
               "WeChatPayCoupon.png": "https://raw.githubusercontent.com/FoKit/Scripts/main/images/wechat_pay_coupon.png",
               "Profile.png": "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Personal.png",
@@ -298,7 +321,12 @@ jobs:
 
           meta["utility_errors"] = utility_errors
           meta["qx_icon_format"] = "Policy icons: PNG 108x108 RGBA circular; server_remote icons: PNG 144x144 monochrome template masks"
-          (APP_DIR / "appstore-meta.json").write_text(
+          meta_path = APP_DIR / "appstore-meta.json"
+          if meta_path.exists():
+              old = json.loads(meta_path.read_text(encoding="utf-8"))
+              if {k: v for k, v in old.items() if k != "synced_at"} == {k: v for k, v in meta.items() if k != "synced_at"}:
+                  meta["synced_at"] = old.get("synced_at", meta["synced_at"])  # nothing changed
+          meta_path.write_text(
               json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8"
           )
@@ -307,7 +335,41 @@ jobs:
       - name: Generate transparent Clash app brand marks
         run: python scripts/generate-clash-transparent-icons.py
 
+      - name: Render official-geometry QX glyphs
+        run: python scripts/generate-official-glyphs.py
+
+      - name: Redraw Grok theme variants from the official vector
+        run: python scripts/generate-grok-variants.py
+
+      - name: Build day/night universal icons (QX 108 @8x, Clash 512 @4x)
+        run: python scripts/build-universal-icons.py
+
+      - name: Losslessly compress PNG (faster loading)
+        run: python scripts/optimize-png.py
+
+      # Quality gate: if any icon is broken, mis-sized, oversized or not
+      # transparent where required, the job stops here and nothing is pushed.
+      - name: Strict icon quality check
+        run: python scripts/check-icons.py --json icon-report.json
+
+      # Official-artwork gate: pinned App Store identity, faithful derivation,
+      # locked vector sources, official silhouettes. Fails before commit.
+      - name: Verify official icons
+        run: python scripts/verify-official-icons.py --online
+
+      - name: Check universal icons (contrast on light/dark, QX vs Clash)
+        run: python scripts/check-universal.py
+
+      - name: Upload quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon-report
+          path: icon-report.json
+          if-no-files-found: ignore
+
       - name: Commit refreshed icons
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -317,5 +379,11 @@ jobs:
           else
             git commit -m "Sync latest App Store and utility icons [skip ci]"
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # [skip ci] commits do not trigger check-icons.yml, so purge here.
+      - name: Purge jsDelivr cache for changed icons
+        if: steps.commit.outputs.pushed == 'true'
+        run: git diff --name-only HEAD~1 HEAD -- icons | scripts/purge-jsdelivr.sh
 

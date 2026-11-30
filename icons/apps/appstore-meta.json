@@ -124,11 +124,6 @@
       "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4d/5d/8d/4d5d8d1d-8455-6c65-a256-f41ac98a2419/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg"
     }
   },
-  "utility_errors": {
-    "Auto.png": "HTTP Error 404: Not Found",
-    "Blacklist.png": "HTTP Error 404: Not Found",
-    "Global-1.png": "HTTP Error 404: Not Found",
-    "Global-2.png": "HTTP Error 404: Not Found"
-  },
+  "utility_errors": {},
   "qx_icon_format": "Policy icons: PNG 108x108 RGBA circular; server_remote icons: PNG 144x144 monochrome template masks"
 }

@@ -3,6 +3,22 @@
 > 面向 **Quantumult X** 的自用图标仓库，同时兼容 Clash Verge / Mihomo 等支持远程图标 URL 的客户端。
 
 [![Sync QX icons](https://github.com/chenran71ran-oss/QX-icons/actions/workflows/sync-icons.yml/badge.svg)](https://github.com/chenran71ran-oss/QX-icons/actions/workflows/sync-icons.yml)
+[![Check icon quality](https://github.com/chenran71ran-oss/QX-icons/actions/workflows/check-icons.yml/badge.svg)](https://github.com/chenran71ran-oss/QX-icons/actions/workflows/check-icons.yml)
+
+> **快速上手**：图标地址优先使用 jsDelivr（见[加速地址](#加速地址)），改动推送后会自动刷新 CDN。
+> 所有图标都经过严格校验，标准见 [docs/ICON-QUALITY.md](docs/ICON-QUALITY.md)；最新审计见 [docs/icon-audit-2026-11-29.md](docs/icon-audit-2026-11-29.md)。
+> 官方图标（App Store artwork、品牌矢量）由 `scripts/verify-official-icons.py` 核对：身份固定、逐像素比对派生图、锁定矢量源、比对造型。
+
+## 推荐：白天 / 黑夜通用图标（uni-v1）
+
+每个 App 一个文件，浅色和深色界面都清晰；QX 版和 Clash 版用同一份官方矢量生成，样式一致。详见 [docs/UNIVERSAL-ICONS.md](docs/UNIVERSAL-ICONS.md)，对照图见 [docs/preview/universal-v1.png](docs/preview/universal-v1.png)。
+
+| 客户端 | 路径 |
+|---|---|
+| Quantumult X（108×108，8 倍超采样） | `icons/qx/universal/<Name>-uni-v1.png` |
+| Clash（512×512） | `icons/clash/universal/<Name>-uni-v1.png` |
+
+已覆盖：ChatGPT、Claude、Gemini、Google、Grok、Manus、Muse、Emby、GitHub、Instagram、Netflix、Reddit、Speedtest、Spotify、Telegram、TikTok、X、YouTube、Cue、GrokBot、GlobalSpeed。
 
 本仓库的目标不是单纯收集图片，而是把不同来源的图标统一整理成 **Quantumult X 可直接引用的稳定格式**：
 
@@ -10,7 +26,9 @@
 - QX 策略组：生成 108×108、RGBA、透明圆形 PNG；
 - QX 节点资源 / 订阅：单独生成 144×144、单色透明模板 PNG；
 - 国家 / 通用图标：镜像到本仓库，避免配置运行时依赖多个第三方地址；
-- 自定义订阅品牌图标：良心云、海獭、月兔、DMIT、RackNerd、RackSmart（保留 RN-VPS 旧路径）。
+- 自定义订阅品牌图标：良心云、海獭、月兔、DMIT、RackNerd、RackSmart（保留 RN-VPS 旧路径）；
+- 质量门禁：每次提交和每周同步都会运行 `scripts/check-icons.py`，坏图、尺寸不对、过大或缺少透明背景的图标无法入库；
+- 体积优化：全部 PNG 经过逐像素校验的无损压缩，QX 图标平均缩小 44%。
 
 ---
 
@@ -18,18 +36,31 @@
 
 ```text
 QX-icons/
-├─ .github/
-│  └─ workflows/
-│     └─ sync-icons.yml
+├─ .github/workflows/
+│  ├─ sync-icons.yml        # 每周同步 + 生成 + 压缩 + 质检 + 提交 + 刷新 CDN
+│  └─ check-icons.yml       # 每次 push / PR 质检；推送到 main 后刷新 CDN
+├─ docs/
+│  ├─ ICON-QUALITY.md       # 图标质量标准与校验规则
+│  └─ icon-audit-*.md       # 审计报告
+├─ scripts/
+│  ├─ check-icons.py        # 严格质检（CI 门禁）
+│  ├─ optimize-png.py       # 无损压缩（逐像素校验）
+│  ├─ purge-jsdelivr.sh     # 刷新 jsDelivr 缓存
+│  └─ generate-*.py / sync-ai-icons.py / render-muse-icon.py
 ├─ icons/
-│  ├─ apps/                 # App Store 原始 artwork（JPG）
+│  ├─ apps/                 # App Store 原始 artwork（JPG / 512 PNG）
 │  ├─ subscriptions/        # 自定义订阅品牌源图
 │  ├─ utility/              # 国家 / 通用 / 功能图标源图
+│  ├─ sources/              # 矢量源（SVG）与来源 / 许可证记录
+│  ├─ clash/apps/           # Clash 透明标志 512×512（含 light 浅色版）
 │  └─ qx/
 │     ├─ apps/              # QX 策略组 App 图标：108×108 圆形透明 PNG
 │     ├─ subscriptions/     # QX 策略组使用的订阅品牌彩色圆形 PNG
 │     ├─ proxy/             # QX [server_remote] 专用单色模板 PNG
-│     └─ utility/           # QX 国家 / 通用图标：108×108 PNG
+│     ├─ utility/           # QX 国家 / 通用图标：108×108 PNG
+│     └─ glyph/ solid/ contrast/ brand/ compact/ rounded/
+│        black/ white/ day-night/ v14/   # 透明 / 单色 / 深浅主题变体
+├─ rules/                   # 测速分流规则
 └─ README.md
 ```
 
@@ -93,6 +124,7 @@ RAW 前缀：`https://raw.githubusercontent.com/chenran71ran-oss/QX-icons/main/`
 | X | <img src="./icons/qx/apps/X-circle-v2.png" width="42"> | `icons/qx/apps/X-circle-v2.png` |
 | Telegram | <img src="./icons/qx/apps/Telegram-circle-v2.png" width="42"> | `icons/qx/apps/Telegram-circle-v2.png` |
 | Instagram | <img src="./icons/qx/apps/Instagram-circle-v2.png" width="42"> | `icons/qx/apps/Instagram-circle-v2.png` |
+| Emby 反代 | <img src="./icons/qx/apps/Emby-Reverse-circle.png" width="42"> | `icons/qx/apps/Emby-Reverse-circle.png`（已用矢量重绘，108px） |
 
 ### Clash 透明标志
 
@@ -149,9 +181,11 @@ https://example.com/subscription, tag=DMIT, img-url=https://raw.githubuserconten
 
 ### 当前订阅图标
 
-| 订阅 | QX 节点资源图标 |
-|---|---:|
-| 良心云 | <img src="./icons/qx/proxy/Liangxin.png" width="42"> |
+> 良心云旧的彩色源图已损坏，策略组图标会显示成空白圆。现已用矢量重绘，**请改用 `icons/qx/subscriptions/Liangxin-circle-v3.png`**（新文件名可以绕过 QX 缓存）。
+
+| 订阅 | QX 节点资源图标 | QX 策略组彩色图标 |
+|---|---:|---:|
+| 良心云 | <img src="./icons/qx/proxy/Liangxin.png" width="42"> | <img src="./icons/qx/subscriptions/Liangxin-circle-v3.png" width="42"> |
 | 海獭 | <img src="./icons/qx/proxy/Haita.png" width="42"> |
 | 月兔 | <img src="./icons/qx/proxy/Yuetutu.png" width="42"> |
 | DMIT | <img src="./icons/qx/proxy/DMIT.png" width="42"> |
@@ -160,29 +194,41 @@ https://example.com/subscription, tag=DMIT, img-url=https://raw.githubuserconten
 
 ---
 
-## RAW 地址
+## 加速地址
 
-Quantumult X 推荐直接使用 GitHub RAW：
+| 优先级 | 地址前缀 | 说明 |
+|---|---|---|
+| ① 推荐 | `https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/` | 全球 CDN，国内通常比 raw 快 |
+| ② 备用 | `https://fastly.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/` | jsDelivr 的 Fastly 节点 |
+| ③ 备用 | `https://gcore.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/` | jsDelivr 的 G-Core 节点 |
+| ④ 源站 | `https://raw.githubusercontent.com/chenran71ran-oss/QX-icons/main/` | 实时更新，但国内直连常慢或失败，建议走代理 |
 
-```text
-https://raw.githubusercontent.com/chenran71ran-oss/QX-icons/main/<文件路径>
-```
-
-例如：
-
-```text
-https://raw.githubusercontent.com/chenran71ran-oss/QX-icons/main/icons/qx/apps/Gemini-circle-v2.png
-
-https://raw.githubusercontent.com/chenran71ran-oss/QX-icons/main/icons/qx/proxy/RN-VPS.png
-```
-
-也可以使用 jsDelivr：
+在前缀后面拼上文件路径即可，例如：
 
 ```text
-https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/<文件路径>
+https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/qx/apps/Gemini-circle-v2.png
 ```
 
-但对 Quantumult X 来说，本仓库当前配置优先使用 **`raw.githubusercontent.com`**，主要是为了减少 CDN 缓存导致的图标更新延迟。
+**以前为什么用 raw：** jsDelivr 的 `@main` 地址有缓存，更新图标后最长要 7 天才生效。
+**现在可以用 jsDelivr：** 每周同步和手动推送到 `main` 后，Workflow 会自动对改动的文件调用 jsDelivr purge 接口（`scripts/purge-jsdelivr.sh`），通常几分钟内就能拿到新图。
+
+其他提速方式：
+
+- 让拉取图标的请求走代理。在 QX `[filter_local]` 中加入：
+
+  ```ini
+  host-suffix, githubusercontent.com, PROXY
+  host-suffix, jsdelivr.net, PROXY
+  ```
+
+  `PROXY` 换成你的策略名。如果你的节点直连 jsDelivr 更快，可以去掉第二行。
+- 追求极致稳定时，可以使用 tag 或 commit 地址（例如 `@<commit-sha>`）。这种地址在 jsDelivr 上永久缓存，最快，但更新图标时需要改配置。
+- 图标已全部无损压缩，QX 图标平均每个约 5–10 KB。
+- 克隆仓库时只拉最新版本：
+
+  ```bash
+  git clone --depth 1 --filter=blob:none https://github.com/chenran71ran-oss/QX-icons.git
+  ```
 
 ---
 
@@ -224,7 +270,8 @@ icons/qx/apps/ChatGPT-circle-v2.png
 - 手动运行 `workflow_dispatch`；
 - 每周一自动运行；
 - 修改 Workflow 后自动运行；
-- 自动提交更新后的图标与元数据。
+- 生成后先无损压缩，再运行严格质检；**质检不通过就不提交**；
+- 自动提交更新后的图标与元数据，并刷新 jsDelivr 缓存。
 
 计划任务：
 
@@ -338,7 +385,9 @@ RN-VPS-circle-v2.png
 - QX 节点资源订阅必须优先使用 `icons/qx/proxy/`；
 - Clash 可直接使用 `icons/apps/` 原始 artwork；
 - 修改源图后通过 Workflow 重新生成，不建议手工维护派生文件；
-- 配置中优先使用固定、区分大小写的英文文件名。
+- 配置中优先使用固定、区分大小写的英文文件名；
+- 提交前在本地运行 `python scripts/optimize-png.py && python scripts/check-icons.py`，规则见 [docs/ICON-QUALITY.md](docs/ICON-QUALITY.md)；
+- 图像内容有变化时换一个新的版本化文件名（例如 `-v3`），否则 QX / Clash 可能一直显示旧图。
 
 ---
 

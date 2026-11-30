@@ -1,0 +1,74 @@
+{
+  "icons/sources/Muse-official.svg": {
+    "url": "https://muse.ai/images/landing/brand/muse-logo.svg",
+    "sha256": "73bdf6aed3c3a03b2181c69532672554fca8a1d303644c301abb1caf5300d703"
+  },
+  "icons/sources/clash-transparent/ChatGPT.svg": {
+    "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/8b7bbc433d38437fa2b0cca58ae896917162b812/packages/static-svg/icons/openai.svg",
+    "sha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186"
+  },
+  "icons/sources/clash-transparent/Claude.svg": {
+    "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/8b7bbc433d38437fa2b0cca58ae896917162b812/packages/static-svg/icons/claude-color.svg",
+    "sha256": "a3101f3047a119aa11825ad9369510f0c472428c8c52d420e31bc62db44a8364"
+  },
+  "icons/sources/clash-transparent/Emby.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/emby.svg",
+    "sha256": "f7552ef158518580d3430d65cd9aca015c62862f59b43adc9f0b8a584051be4f"
+  },
+  "icons/sources/clash-transparent/Gemini.svg": {
+    "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/8b7bbc433d38437fa2b0cca58ae896917162b812/packages/static-svg/icons/gemini-color.svg",
+    "sha256": "8ab0a9bafec11f7e69bcb9fc4ffd8f1bc927d1ddcbbb6ff36dee5ae8b5a9d602"
+  },
+  "icons/sources/clash-transparent/GitHub.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/github.svg",
+    "sha256": "3bf8cceead820aec50d4ee825a3fd02c5a1cd6665cc9cf4cbf3d9c8861a204bb"
+  },
+  "icons/sources/clash-transparent/Google.svg": {
+    "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/8b7bbc433d38437fa2b0cca58ae896917162b812/packages/static-svg/icons/google-color.svg",
+    "sha256": "4e6aa8892ef15a6b431f40f2c9045979bf7e2357524e7bbb89b353cf4f32a5ac"
+  },
+  "icons/sources/clash-transparent/Grok.svg": {
+    "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/8b7bbc433d38437fa2b0cca58ae896917162b812/packages/static-svg/icons/grok.svg",
+    "sha256": "9175fc90c22655160231976c849f25a03b888d7cc0e04c5f1b987b659bb07c95"
+  },
+  "icons/sources/clash-transparent/Instagram.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/instagram.svg",
+    "sha256": "f53af2d1fc5292ba1433b5c1faf50005ce6a997fa302d1816989929f379a59dc"
+  },
+  "icons/sources/clash-transparent/Manus.svg": {
+    "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/8b7bbc433d38437fa2b0cca58ae896917162b812/packages/static-svg/icons/manus.svg",
+    "sha256": "8f70464df09b5b9e1643dcb7c0f2c6a2cfe3322b965b35d8e78b041f858b81b0"
+  },
+  "icons/sources/clash-transparent/Netflix.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/netflix.svg",
+    "sha256": "67dbc495988bd5667a09ed4f56e14db4070a44c7a74e297b146c229f70fd6f6e"
+  },
+  "icons/sources/clash-transparent/Reddit.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/reddit.svg",
+    "sha256": "00e5008d56567543cf956561e61d5bf9bf629f520c7488a4d9a00164c29dd8ba"
+  },
+  "icons/sources/clash-transparent/Speedtest.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/speedtest.svg",
+    "sha256": "2e8226937f1b6e8bdc51cd0c0e194df5530dd8af30fc46ff8ada1e837ca70dc4"
+  },
+  "icons/sources/clash-transparent/Spotify.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/spotify.svg",
+    "sha256": "b9ec9bec7769c35643981586d6ea0d675aaf3871b32f8a291bcac7a87fff0bc1"
+  },
+  "icons/sources/clash-transparent/Telegram.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/telegram.svg",
+    "sha256": "147fd8f8923e7e5f463fe98c0eb9913bead6b2ae59935728cda141002ec8a7c9"
+  },
+  "icons/sources/clash-transparent/TikTok.svg": {
+    "url": "https://raw.githubusercontent.com/pheralb/svgl/88467c074c30c64ece8418ecda010c7dce404419/static/library/tiktok-icon-light.svg",
+    "sha256": "d07d73c12868843cd864b4885bf67f460460328e440fd88e70533899d37e31f8"
+  },
+  "icons/sources/clash-transparent/X.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/x.svg",
+    "sha256": "693e68863eceb8dc9f72e2acd386ab9c20a10858dab2c076212f7084cb7a32fe"
+  },
+  "icons/sources/clash-transparent/YouTube.svg": {
+    "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/youtube.svg",
+    "sha256": "5038808acbbc4e6edda16cbeb1cc6dec80e4e4ee4e227e039c41229fa222aa8c"
+  }
+}
