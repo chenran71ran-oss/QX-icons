@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the light/dark review sheet for the universal icons.
 
-    python scripts/render-preview.py   ->  docs/preview/universal-v1.png
+    python scripts/render-preview.py   ->  docs/preview/universal-<version>.png
 
 Per app: QX 108 on 2 light + 2 dark panels, Clash 512 (scaled to 108) on a
 light and a dark panel, QX at its real on-screen size (~32 pt), and the
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('build', ROOT / 'scripts/build-universal-icons.py')
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
-OUT = ROOT / 'docs/preview/universal-v1.png'
+OUT = ROOT / f'docs/preview/universal-{build.VERSION}.png'
 
 CELL, LABEL, HEAD = 124, 150, 64
 COLUMNS = [
@@ -28,6 +28,8 @@ COLUMNS = [
     ('Clash 深', 'clash', (30, 30, 30), 108),
     ('实际尺寸 浅', 'qx', (255, 255, 255), 40),
     ('实际尺寸 深', 'qx', (0, 0, 0), 40),
+    ('底板版 浅', 'plate', (255, 255, 255), 108),
+    ('底板版 深', 'plate', (28, 28, 30), 108),
     ('现有 QX 圆形', 'old', (255, 255, 255), 108),
     ('现有 QX 圆形', 'old', (0, 0, 0), 108),
 ]
@@ -55,12 +57,14 @@ def main() -> None:
         d.text((10, y + CELL // 2 - 12), name, fill=(255, 255, 255), font=f_name)
         qx = Image.open(build.qx_path(name)).convert('RGBA')
         clash = Image.open(build.clash_path(name)).convert('RGBA')
+        plate_path = build.qx_path(name, plate=True)
+        plate = Image.open(plate_path).convert('RGBA') if plate_path.exists() else None
         old_path = ROOT / 'icons/qx/apps' / f'{name}-circle-v2.png'
         old = Image.open(old_path).convert('RGBA') if old_path.exists() else None
         for c, (_, src, bg, size) in enumerate(COLUMNS):
             x = LABEL + c * CELL
             tile = Image.new('RGBA', (CELL - 4, CELL - 4), (*bg, 255))
-            im = {'qx': qx, 'clash': clash, 'old': old}[src]
+            im = {'qx': qx, 'clash': clash, 'old': old, 'plate': plate}[src]
             if im is not None:
                 im = im.convert('RGBa').resize((size, size), Image.Resampling.LANCZOS).convert('RGBA')
                 tile.alpha_composite(im, ((tile.width - size) // 2, (tile.height - size) // 2))
