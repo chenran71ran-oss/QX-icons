@@ -34,6 +34,7 @@ from pathlib import Path
 import cairosvg
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[1]
 VECTOR = ROOT / 'icons/sources/clash-transparent'
@@ -70,9 +71,12 @@ META = {'appstore': ROOT / 'icons/apps/appstore-meta.json', 'ai': ROOT / 'icons/
 VECTOR_MARKS = ['ChatGPT', 'Claude', 'Gemini', 'Manus', 'Grok', 'Google', 'Emby', 'Speedtest',
                 'Spotify', 'X', 'Telegram', 'Instagram', 'GitHub', 'Reddit', 'Netflix', 'TikTok', 'Muse']
 VARIANT_DIRS = ['glyph', 'solid', 'white', 'black', 'day-night', 'v14', 'contrast', 'brand', 'compact', 'rounded']
+# Day/night universal set (QX 108 + Clash 512), see build-universal-icons.py.
+UNIVERSAL_DIRS = [ROOT / 'icons/qx/universal', ROOT / 'icons/clash/universal']
 
 SHAPE_PASS = 0.90       # IoU with the official silhouette (after weight tolerance)
-WEIGHT_STEPS = 2        # allowed stroke weight change, in px at the icon's own size
+WEIGHT_DOWN = 2         # allowed thinning, px at the icon's own size
+WEIGHT_UP = 4           # allowed thickening / added outline (universal icons add ~3 px)
 DERIVE_MEAN = 2.0       # mean |Δ| per channel (0-255) for re-derived renders
 DERIVE_P99 = 32         # 99th percentile |Δ|
 
@@ -180,14 +184,15 @@ def references(name: str) -> list[tuple[str, str, np.ndarray]]:
 
 def candidates(path: Path) -> list[np.ndarray]:
     """Possible 'mark' layers of a themed icon: alpha, dark, light, coloured, non-tile."""
-    a = np.asarray(rgba(path)).astype(int)
+    im = rgba(path)
+    if im.width > 160:   # shape fidelity is judged at QX size; keeps large files fast
+        im = im.convert('RGBa').resize((108, 108), Image.Resampling.LANCZOS).convert('RGBA')
+    a = np.asarray(im).astype(int)
     vis = a[..., 3] > 127
     rgb = a[..., :3]
     lum = (rgb * [299, 587, 114]).sum(-1) / 1000
     sat = rgb.max(-1) - rgb.min(-1)
-    layers = []
-    if vis.mean() < 0.6:                       # not a full tile
-        layers.append(vis)
+    layers = [vis]
     layers += [vis & (lum < 110), vis & (lum >= 150), vis & (sat > 60),
                vis & ~((lum >= 225) & (sat < 30)),   # strip a white outline (contrast)
                vis & ~((lum < 40) & (sat < 30))]     # strip a black outline
@@ -195,8 +200,24 @@ def candidates(path: Path) -> list[np.ndarray]:
         cols, counts = np.unique(rgb[vis] // 16, axis=0, return_counts=True)
         dominant = cols[counts.argmax()] * 16 + 8
         layers.append(vis & (np.abs(rgb - dominant).sum(-1) > 90))
+        layers.append(vis & (np.abs(rgb - dominant).sum(-1) <= 20))   # the main fill alone
+    # Outlines (universal icons, contrast theme) thicken the silhouette; eroded
+    # copies strip a uniform outline so the mark itself can be compared.
+    inside = ndimage.distance_transform_edt(vis)
+    layers += [inside > w for w in (2.0, 3.24, 4.5)]   # 3.24 px = universal outline at 108
     return [layer for layer in layers
-            if layer.sum() > max(30, vis.sum() * 0.05) and layer.mean() < 0.6]
+            if layer.sum() > max(30, vis.sum() * 0.05) and not is_tile(layer)]
+
+
+def is_tile(m: np.ndarray) -> bool:
+    """A background tile: large and (rounded-)square, i.e. fills its bounding box.
+
+    A disc fills ~79 % of its box, a rounded-square tile ~95 %; so full-size
+    circular logos (Spotify, Telegram) are kept as candidate marks.
+    """
+    ys, xs = np.nonzero(m)
+    box = (ys.max() - ys.min() + 1) * (xs.max() - xs.min() + 1)
+    return box > 0.6 * m.size and m.sum() / box > 0.9
 
 
 _RENDER_CACHE: dict = {}
@@ -248,8 +269,8 @@ def iou(a: np.ndarray, b: np.ndarray) -> float:
     return float((a & b).sum() / max(1, (a | b).sum()))
 
 
-SCALES = (0.94, 0.96, 0.98, 1.0, 1.02, 1.04, 1.06)
-SHIFTS = [(x, y) for x in (-0.5, 0, 0.5) for y in (-0.5, 0, 0.5)]
+SCALES = (0.95, 0.975, 1.0, 1.025, 1.05)
+SHIFTS = [(0, 0), (-0.5, 0), (0.5, 0), (0, -0.5), (0, 0.5)]
 
 
 def shape_score(cands, refs, refine: bool = True) -> tuple[float, int]:
@@ -263,7 +284,7 @@ def shape_score(cands, refs, refine: bool = True) -> tuple[float, int]:
                        for sh in (SHIFTS if refine else [(0, 0)])), key=lambda x: x[0])
             native = rasterise_like(r, c, fit[1], fit[2])
             # 2) tolerate an intentional stroke-weight change
-            for k in range(-WEIGHT_STEPS, WEIGHT_STEPS + 1):
+            for k in range(-WEIGHT_DOWN, WEIGHT_UP + 1):
                 v = iou(c, morph(native, k))
                 if v > best[0]:
                     best = (v, k)
@@ -387,19 +408,31 @@ def check_lock(res: Result, write: bool) -> None:
 def check_shapes(res: Result) -> None:
     refs = {n: references(n) for n in VECTOR_MARKS}
     n = 0
-    for d in VARIANT_DIRS:
-        for p in sorted((ROOT / 'icons/qx' / d).glob('*.png')):
-            name = p.stem
+    for folder in [ROOT / 'icons/qx' / d for d in VARIANT_DIRS] + UNIVERSAL_DIRS:
+        for p in sorted(folder.glob('*.png')):
+            name = p.stem.split('-uni-')[0]
             if name not in refs:
                 continue
             rel = p.relative_to(ROOT).as_posix()
             c = candidates(p)
             own, k = shape_score(c, refs[name])
-            rival_score, rival = max((shape_score(c, refs[m], refine=False)[0], m) for m in VECTOR_MARKS if m != name)
+            # Mislabel test per layer: use the layer that best tells this brand
+            # apart (e.g. Spotify bars vs Telegram plane inside identical discs).
+            margins = []
+            for layer in c:
+                mine = shape_score([layer], refs[name], refine=False)[0]
+                other = max((shape_score([layer], refs[m], refine=False)[0], m)
+                            for m in VECTOR_MARKS if m != name)
+                margins.append((mine - other[0], other))
+            best_margin = max(m for m, _ in margins)
+            worst_margin, (rival_score, rival) = min(margins, key=lambda x: x[0])
+            # Mislabelled: some layer clearly prefers another brand and no
+            # layer clearly prefers this one.
+            mislabelled = best_margin <= 0.05 and worst_margin < -0.05
             n += 1
             if own < SHAPE_PASS:
                 res.error(rel, f'与官方 {name} 图形吻合度 {own:.2f} < {SHAPE_PASS}：不是官方造型（重绘 / 变形）')
-            elif rival_score >= own - 0.02:
+            elif mislabelled:
                 res.error(rel, f'更像 {rival}（{rival_score:.2f}）而非 {name}（{own:.2f}）：疑似放错文件')
             elif k:
                 res.warnings.append(f'{rel}: 造型官方，线宽调整 {k:+d}px（吻合度 {own:.2f}）')

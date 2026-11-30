@@ -84,6 +84,14 @@
       "file": "icons/sources/clash-transparent/TikTok.svg",
       "color": "#F3F4F6",
       "light_color": "#111111"
+    },
+    "YouTube": {
+      "repository": "https://github.com/simple-icons/simple-icons",
+      "commit": "90646e4bf7f3b89df6c37e65baf3e7bc759a517c",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/90646e4bf7f3b89df6c37e65baf3e7bc759a517c/icons/youtube.svg",
+      "license": "CC0-1.0",
+      "file": "icons/sources/clash-transparent/YouTube.svg",
+      "color": "#FF0000"
     }
   }
 }

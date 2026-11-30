@@ -103,7 +103,9 @@ def main() -> None:
     save(render(mark_svg(box, fill, outline, px)), QX / 'contrast/Grok.png')
     for theme, box in TILE.items():
         path = QX / theme / 'Grok.png'
-        tile = blank_tile(path)
+        # Take the tile from the sibling X icon, never from Grok's own previous
+        # output, so the result is byte-stable across weekly re-runs.
+        tile = blank_tile(QX / theme / 'X.png')
         tile.alpha_composite(render(mark_svg(box, '#000000')))
         save(tile, path)
 

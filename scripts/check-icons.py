@@ -53,8 +53,13 @@ RULES: dict[str, Rule] = {
     'icons/qx/subscriptions/': Rule({'PNG'}, QX_POLICY, alpha=True, circle=True, max_bytes=32 * KB, specks=True),
     'icons/qx/proxy/': Rule({'PNG'}, {(144, 144)}, alpha=True, mono_white=True, max_bytes=16 * KB, specks=True),
     'icons/qx/utility/': Rule({'PNG'}, QX_POLICY, alpha=True, max_bytes=32 * KB, specks=True),
+    'icons/qx/universal/': Rule({'PNG'}, QX_POLICY, alpha=True, max_bytes=32 * KB, specks=True),
+    # On-device size test only (QX may or may not benefit from >108 px).
+    'icons/qx/size-test/': Rule({'PNG'}, {(108, 108), (144, 144), (216, 216), (324, 324)}, alpha=True,
+                                max_bytes=96 * KB),
     'icons/qx/': Rule({'PNG'}, QX_THEME, alpha=True, max_bytes=32 * KB, specks=True),
     'icons/clash/': Rule({'PNG'}, {(512, 512)}, alpha=True, max_bytes=128 * KB),
+    'icons/clash/universal/': Rule({'PNG'}, {(512, 512)}, alpha=True, max_bytes=128 * KB, min_coverage=0.05),
     'icons/apps/': Rule({'PNG', 'JPEG'}, min_side=512, max_bytes=192 * KB),
     'icons/subscriptions/': Rule({'PNG'}, min_side=256, max_bytes=192 * KB),
     'icons/utility/': Rule({'PNG'}, min_side=256, max_bytes=192 * KB),

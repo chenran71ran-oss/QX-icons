@@ -84,7 +84,7 @@ python scripts/optimize-png.py
 | 身份 | 20 个 App 的 `trackId` 和开发者名写死在脚本里，与 App Store 元数据逐个比对 | ID 写错，或抓到了同名的山寨 App |
 | 派生 | 按同步时的同一套算法，用官方原图重新生成 QX 圆形图标和 Clash 透明标志，再逐像素比对（平均差 ≤ 2，p99 ≤ 32） | 手改过、调过颜色、文件放错、没跟上同步 |
 | 锁定 | 17 个官方矢量源的 SHA-256 记在 `icons/sources/official-lock.json` | 矢量源被悄悄改动 |
-| 造型 | 主题变体（glyph / solid / contrast 等）与官方矢量做 IoU 比对（≥ 0.90）。官方矢量按图标自身的尺寸和像素网格重新渲染，亚像素对齐，允许 ±2px 线宽差 | 手绘近似、变形、拿别的品牌充数 |
+| 造型 | 主题变体（glyph / solid / contrast 等）和通用图标与官方矢量做 IoU 比对（≥ 0.90）。官方矢量按图标自身的尺寸和像素网格重新渲染，亚像素对齐。允许线宽 −2 至 +4px，因为通用图标的描边约为 3px。会分层剥离描边与底板，再逐层判断是否「更像别的品牌」，例如 Spotify 和 Telegram 都是圆形，要靠内部图案区分 | 手绘近似、变形、拿别的品牌充数 |
 | 上游镜像 | 读取同步时记录的 `utility_errors` | 上游改了路径（404），本地一直停在旧副本 |
 | 在线 · Apple | 实时查询 App Store，核对开发者，并比对本地 artwork 与当前官方图标 | App 下架或转手；官方已换新图标 |
 | 在线 · 上游 | 下载固定 commit 的 SVG，与锁定的 SHA-256 比对 | 来源记录与实际文件不符 |
@@ -107,7 +107,7 @@ python scripts/verify-official-icons.py --update-lock
 
 暂时不修的偏差登记在脚本的 `KNOWN` 中，每条都写明原因，规则和 `check-icons.py` 的 `KNOWN_ISSUES` 相同。
 
-我用 9 种改动做过测试，全部被拦下：
+我用 11 种改动做过测试，全部被拦下：
 
 - 把 X 图标换成 Telegram；
 - 把 Claude 的饱和度调高 60%；
@@ -115,7 +115,18 @@ python scripts/verify-official-icons.py --update-lock
 - 把 solid 版 TikTok 换成 Netflix；
 - 把 black 版 Speedtest 换成 Manus；
 - 恢复手绘的旧 Spotify、Telegram glyph（吻合度 0.73 / 0.87）；
+- 把通用图标里的 Telegram 改名为 Spotify，QX 和 Clash 两个版本都测（吻合度 0.87）；
 - 把 Instagram 的 trackId 改动 1；
 - 在 X.svg 末尾加一行注释。
 
 一个准确的官方渲染应得 0.96–0.995（带描边或底板的主题约 0.92）；手绘近似通常在 0.9 以下。
+
+---
+
+## 7. 白天 / 黑夜通用图标（`scripts/check-universal.py`）
+
+规则和地址见 [UNIVERSAL-ICONS.md](UNIVERSAL-ICONS.md)。每个通用图标的 QX 版和 Clash 版都要分别放在 4 种面板上检查：白 `#FFFFFF`、浅灰 `#F2F2F7`、黑 `#000000`、深灰 `#2C2C2E`。
+
+- **对比度：** 至少 90% 的边缘，在 3px 以内要有达到 WCAG 3:1 的分界（标志本身或描边都算）。任一面板不达标就报错。
+- **一致性：** Clash 512 缩到 108 后与 QX 版比对，平均差 ≤ 3、p99 ≤ 48。
+- **可复现：** CI 会重新生成一遍，结果必须与仓库里的文件逐字节相同。
