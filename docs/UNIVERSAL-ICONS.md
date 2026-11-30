@@ -10,7 +10,7 @@ v1 在对比度不够的地方加了描边。在 QX 深色卡片上实测时，C
 
 - **彩色标志**（Claude、Gemini、Google、Muse、Emby、Instagram、Netflix、Reddit、Spotify、Telegram、YouTube）：保持官方颜色，**不加描边**。
 - **单色标志**（ChatGPT、Grok、Manus、X、GitHub、Speedtest，以及 TikTok 的主体）：改用中性灰 `#767676`，**也不加描边**。它与白 `#FFFFFF`、浅灰 `#F2F2F7`、黑 `#000000`、深灰 `#2C2C2E` 的对比度分别为 4.5、4.1、4.6、3.1，都达到 WCAG 3:1。这和仓库原有 `day-night` 主题用的灰色相同。
-- **底板版（可选）**：上面 7 个单色标志另有 `-uni-v2p.png`，是官方深色标志放在白色圆形底板上，类似 App 图标。请和灰色版一起实测，选一种。
+- **底板版（可选）**：上面 7 个单色标志另有 `-uni-v2p.png`，是官方深色标志放在白色圆形底板上，类似 App 图标。标志占底板直径的 70%。请和灰色版一起实测，选一种。
 - 官方 Logo 里本来是白色或黑色的镂空照样补上，例如 Telegram 的纸飞机、GitHub 的猫、YouTube 的三角、Spotify 的声波，这样 Logo 不会透出背景色。
 
 ## 地址
@@ -38,7 +38,7 @@ v1 在对比度不够的地方加了描边。在 QX 深色卡片上实测时，C
 | QX 与 Clash 一致 | `check-universal.py` | Clash 512 缩到 108 后与 QX 版比对，平均差 ≤ 3、p99 ≤ 48 |
 | 文件齐全 | `check-universal.py` | 清单里每个图标两个文件都在，没有多余文件 |
 | 与脚本一致 | CI | 重新生成后与仓库里的文件逐字节相同 |
-| 官方造型 | `verify-official-icons.py` | 与官方矢量的吻合度 ≥ 0.90 |
+| 官方造型 | `verify-official-icons.py` | 在 Clash 512 文件上检查，与官方矢量的吻合度 ≥ 0.90（分辨率够高，细线也能准确比对）。QX 108 文件必须与对应的 Clash 版一致，所以同样受这项约束 |
 | 分辨率 / 体积 | `check-icons.py` | QX 108×108、≤ 32 KB；Clash 512×512、≤ 128 KB |
 
 ## QX 尺寸实测

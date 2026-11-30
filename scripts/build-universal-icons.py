@@ -45,7 +45,7 @@ DARK_BGS = ((0, 0, 0), (44, 44, 46))
 MIN_CONTRAST = 3.0                    # WCAG 2.x non-text contrast
 
 MARGIN = 0.03                         # mark inset, fraction of canvas
-PLATE_MARK = 0.60                     # mark size inside the backplate disc
+PLATE_MARK = 0.70                     # mark size inside the backplate disc
 
 MONO = '#767676'                      # neutral grey: >= 3:1 on light and dark panels
 PLATE = '#FFFFFF'
