@@ -1,7 +1,7 @@
 {
   "source": "Apple iTunes Lookup API",
   "country": "us",
-  "synced_at": "2026-11-29T14:01:05.909620+00:00",
+  "synced_at": "2026-11-30T13:19:16.635555+00:00",
   "apps": {
     "Muse": {
       "trackId": 6760173601,
@@ -9,8 +9,8 @@
       "sellerName": "Meta Platforms, Inc.",
       "bundleId": "com.facebook.hatch",
       "trackViewUrl": "https://apps.apple.com/us/app/muse-from-meta/id6760173601?uo=4",
-      "version": "18.0",
-      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/56/0c/82/560c821f-7ab2-2c15-0633-e07ae957163d/HatchAppIconPublic-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg"
+      "version": "18.1",
+      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/89/6d/45/896d458b-fef4-ec53-8382-d6c9290e55ec/HatchAppIconPublic-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg"
     },
     "Manus": {
       "trackId": 6740909540,
