@@ -1,7 +1,7 @@
 {
   "source": "Apple iTunes Lookup API",
   "country": "us",
-  "synced_at": "2026-11-30T13:19:16.635555+00:00",
+  "synced_at": "2026-11-30T14:11:04.174999+00:00",
   "apps": {
     "Muse": {
       "trackId": 6760173601,
@@ -36,8 +36,8 @@
       "sellerName": "BUTTERFLY EFFECT PTE. LTD.",
       "bundleId": "ai.manus.agents",
       "trackViewUrl": "https://apps.apple.com/us/app/cue-by-manus/id6808613358?uo=4",
-      "version": "26.19.6",
-      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/38/76/5f/38765f34-05b5-49a2-5d65-02cf3e60039a/IconManusAgents-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg"
+      "version": "26.19.7",
+      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/12/e0/93/12e0936a-e361-b204-0aec-f3ec36401ba3/IconManusAgents-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg"
     },
     "GrokBot": {
       "trackId": 6794501026,
