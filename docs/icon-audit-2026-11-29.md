@@ -83,3 +83,35 @@ for i, f in enumerate(files):
 sheet.save('contact-sheet.png')
 EOF
 ```
+
+---
+
+## 6. 补充：官方图标核对（2026-11-30）
+
+新增 `scripts/verify-official-icons.py`，规则见 [ICON-QUALITY.md 第 6 节](ICON-QUALITY.md)。
+
+### 结论
+
+| 范围 | 结果 |
+|---|---|
+| App Store 身份（20 个 App） | ✅ trackId 与开发者全部正确 |
+| QX 圆形 App 图标（`icons/qx/apps/`，含 Muse 官方 SVG 版） | ✅ 与官方原图逐像素一致，没有手改 |
+| Clash 透明标志（34 个） | ✅ 与固定版本的官方矢量渲染一致 |
+| 官方矢量源（17 个） | ✅ 已写入 SHA-256 锁定 |
+| 主题变体（81 个） | ✅ 68 个造型与官方一致；2 个只是线宽加粗（contrast 版 Grok、TikTok）；2 个已修复；9 个 Grok 待你决定 |
+| 上游镜像 | ⚠️ 4 个通用图标 404，已修复 |
+
+### 已修复
+
+- **glyph 版 Spotify / Telegram 是手绘的近似图形**，不是官方造型（吻合度 0.62 / 0.77）：Spotify 的三条弧线粗细相同，官方是渐细的；Telegram 的纸飞机折线也不同。现由 `scripts/generate-official-glyphs.py` 直接截取 Simple Icons 官方路径里的镂空部分渲染。Spotify 颜色同步更新为当前品牌绿 `#1ED760`。
+- **Oasisic 上游把 `General/` 改名为 `System/`**，所以 Auto、Blacklist、Global-1、Global-2 每周都下载失败，本地一直停在旧副本。我比对过，本地文件与上游新路径的文件逐字节相同。现已更新 URL。`Global01.png` 已从上游删除，`Global-2.png` 保留最后一份副本。
+
+### 待决定：Grok 主题变体
+
+glyph、solid、white、black、day-night、v14、brand、compact、rounded 这 9 个目录里的 Grok，都是从 App Store 位图描摹的：
+
+- 与官方矢量（Lobe Icons；我核对过最新版，与本仓库固定的版本相同）相比，**环更细、比例不同**，吻合度 0.61–0.86；
+- 各目录之间的造型也不一致；
+- 部分边缘发虚，contrast 版斜线两端有毛边。
+
+建议全部按官方矢量重绘，统一造型并提升清晰度。代价是外观会变成「粗环」版本，与你之前调过的样子不同，所以先登记为待办，等你确认。

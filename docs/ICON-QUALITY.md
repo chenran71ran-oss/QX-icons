@@ -72,3 +72,46 @@ python scripts/optimize-png.py
 - **不改透明像素的 RGB**（未启用 `optimize_alpha`），避免缩放时出现色边；
 - 写入前逐像素对比，结果和原图不一致就跳过该文件；
 - 输出是确定的：同样的输入每次得到相同的字节，所以每周同步不会产生无意义的提交。
+
+---
+
+## 6. 官方图标校验（`scripts/verify-official-icons.py`）
+
+`check-icons.py` 只检查图片规格。这个脚本检查的是**内容是否真的是官方图标、有没有被改动**。它在每次 push / PR 时运行，也会在每周同步提交前运行；同步时加 `--online`，会连接 Apple 和上游仓库实时核对。
+
+| 检查 | 方法 | 能拦住的问题 |
+|---|---|---|
+| 身份 | 20 个 App 的 `trackId` 和开发者名写死在脚本里，与 App Store 元数据逐个比对 | ID 写错，或抓到了同名的山寨 App |
+| 派生 | 按同步时的同一套算法，用官方原图重新生成 QX 圆形图标和 Clash 透明标志，再逐像素比对（平均差 ≤ 2，p99 ≤ 32） | 手改过、调过颜色、文件放错、没跟上同步 |
+| 锁定 | 17 个官方矢量源的 SHA-256 记在 `icons/sources/official-lock.json` | 矢量源被悄悄改动 |
+| 造型 | 主题变体（glyph / solid / contrast 等）的轮廓与官方矢量做 IoU 比对（≥ 0.88），允许 ±3px 线宽差 | 手绘近似、变形、拿别的品牌充数 |
+| 上游镜像 | 读取同步时记录的 `utility_errors` | 上游改了路径（404），本地一直停在旧副本 |
+| 在线 · Apple | 实时查询 App Store，核对开发者，并比对本地 artwork 与当前官方图标 | App 下架或转手；官方已换新图标 |
+| 在线 · 上游 | 下载固定 commit 的 SVG，与锁定的 SHA-256 比对 | 来源记录与实际文件不符 |
+
+### 怎么用
+
+```bash
+python scripts/verify-official-icons.py
+```
+
+```bash
+python scripts/verify-official-icons.py --online
+```
+
+更新官方矢量源时，先核对来源 URL 和许可证，再重新生成锁文件：
+
+```bash
+python scripts/verify-official-icons.py --update-lock
+```
+
+暂时不修的偏差登记在脚本的 `KNOWN` 中，每条都写明原因，规则和 `check-icons.py` 的 `KNOWN_ISSUES` 相同。
+
+我用 6 种改动做过测试，全部被拦下：
+
+- 把 X 图标换成 Telegram；
+- 把 Claude 的饱和度调高 60%；
+- 把 Clash 版 Netflix 换成 Reddit；
+- 把 glyph 版 GitHub 换成 X；
+- 把 Instagram 的 trackId 改动 1；
+- 在 X.svg 末尾加一行注释。

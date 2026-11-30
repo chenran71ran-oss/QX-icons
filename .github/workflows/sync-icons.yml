@@ -12,6 +12,7 @@ on:
       - "scripts/render-muse-icon.py"
       - "scripts/generate-clash-transparent-icons.py"
       - "scripts/generate-repaired-icons.py"
+      - "scripts/generate-official-glyphs.py"
       - "icons/sources/repaired/**"
       - "icons/sources/clash-transparent/**"
       - "icons/sources/Muse-official.svg"
@@ -28,7 +29,7 @@ jobs:
           fetch-depth: 2
 
       - name: Install Pillow
-        run: python -m pip install --quiet pillow cairosvg pyoxipng
+        run: python -m pip install --quiet pillow cairosvg pyoxipng numpy
 
       - name: Generate RackNerd and RackSmart icons
         run: python scripts/generate-vps-icons.py
@@ -135,10 +136,11 @@ jobs:
               "Korea.png": f"{base}/Country/Korea/Korea.png",
               "Turkey.png": f"{base}/Country/Turkey/Turkey.png",
               "China.png": f"{base}/Country/China/China.png",
-              "Auto.png": f"{base}/General/Auto/Auto.png",
-              "Blacklist.png": f"{base}/General/Blacklist/Blacklist.png",
-              "Global-1.png": f"{base}/General/Global/Global.png",
-              "Global-2.png": f"{base}/General/Global/Global01.png",
+              # Upstream moved General/ -> System/ (2026-10). Global01.png was
+              # removed upstream; icons/utility/Global-2.png keeps the last copy.
+              "Auto.png": f"{base}/System/Auto/Auto.png",
+              "Blacklist.png": f"{base}/System/Blacklist/Blacklist.png",
+              "Global-1.png": f"{base}/System/Global/Global.png",
               "Cryptocurrency.png": f"{base}/Crypto/Cryptocurrency/Cryptocurrency.png",
               "WeChatPayCoupon.png": "https://raw.githubusercontent.com/FoKit/Scripts/main/images/wechat_pay_coupon.png",
               "Profile.png": "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Personal.png",
@@ -316,6 +318,9 @@ jobs:
       - name: Generate transparent Clash app brand marks
         run: python scripts/generate-clash-transparent-icons.py
 
+      - name: Render official-geometry QX glyphs
+        run: python scripts/generate-official-glyphs.py
+
       - name: Losslessly compress PNG (faster loading)
         run: python scripts/optimize-png.py
 
@@ -323,6 +328,11 @@ jobs:
       # transparent where required, the job stops here and nothing is pushed.
       - name: Strict icon quality check
         run: python scripts/check-icons.py --json icon-report.json
+
+      # Official-artwork gate: pinned App Store identity, faithful derivation,
+      # locked vector sources, official silhouettes. Fails before commit.
+      - name: Verify official icons
+        run: python scripts/verify-official-icons.py --online
 
       - name: Upload quality report
         if: always()

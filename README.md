@@ -7,6 +7,7 @@
 
 > **快速上手**：图标地址优先使用 jsDelivr（见[加速地址](#加速地址)），改动推送后会自动刷新 CDN。
 > 所有图标都经过严格校验，标准见 [docs/ICON-QUALITY.md](docs/ICON-QUALITY.md)；最新审计见 [docs/icon-audit-2026-11-29.md](docs/icon-audit-2026-11-29.md)。
+> 官方图标（App Store artwork、品牌矢量）由 `scripts/verify-official-icons.py` 核对：身份固定、逐像素比对派生图、锁定矢量源、比对造型。
 
 本仓库的目标不是单纯收集图片，而是把不同来源的图标统一整理成 **Quantumult X 可直接引用的稳定格式**：
 
