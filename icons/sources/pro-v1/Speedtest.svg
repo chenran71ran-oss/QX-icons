@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Deep Midnight-Indigo Dial Background -->
+    <linearGradient id="dialBg" x1="16%" y1="10%" x2="84%" y2="92%">
+      <stop offset="0%" stop-color="#1E234A"/>
+      <stop offset="45%" stop-color="#0E1128"/>
+      <stop offset="100%" stop-color="#070914"/>
+    </linearGradient>
+
+    <!-- Ambient Neon Instrument Core Glow -->
+    <radialGradient id="dialGlow" cx="50%" cy="48%" r="44%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#3B82F6" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#070914" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Subtle Crisp Metallic-Glass Rim -->
+    <linearGradient id="rimGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.62"/>
+      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#1E2650" stop-opacity="0.60"/>
+    </linearGradient>
+
+    <!-- Left-to-Top Arc Gradient: Emerald-Mint -> Electric Cyan -->
+    <linearGradient id="arcGradLeft" x1="105" y1="360" x2="256" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00F5A0"/>
+      <stop offset="48%" stop-color="#00E8C6"/>
+      <stop offset="100%" stop-color="#00D9F5"/>
+    </linearGradient>
+
+    <!-- Top-to-Right Arc Gradient: Electric Cyan -> Vivid Sky-Blue -> Electric Violet -->
+    <linearGradient id="arcGradRight" x1="256" y1="112" x2="405" y2="365" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00D9F5"/>
+      <stop offset="42%" stop-color="#2997FF"/>
+      <stop offset="72%" stop-color="#4F6BFF"/>
+      <stop offset="100%" stop-color="#9333EA"/>
+    </linearGradient>
+
+    <!-- Smooth Crossfade Mask across top arch (x = 224..288) for seamless monotonic 240° color progression -->
+    <linearGradient id="rightFade" x1="228" y1="0" x2="284" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#000000"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <mask id="rightHalfMask">
+      <rect x="0" y="0" width="512" height="512" fill="url(#rightFade)"/>
+    </mask>
+
+    <!-- Halo Blur Filter (strictly clipped inside dial) -->
+    <filter id="neonBlur" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+    <filter id="needleBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+
+    <!-- Needle White-to-Cyan Luminous Gradient -->
+    <linearGradient id="needleGrad" x1="-28" y1="0" x2="114" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="38%" stop-color="#CCFBF1"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+
+    <!-- Safe Inner Clip so zero filter pixels ever leak outside outer circle r=232 -->
+    <clipPath id="dialInnerClip">
+      <circle cx="256" cy="256" r="230.5"/>
+    </clipPath>
+    <clipPath id="arcShapeClip">
+      <path d="M 103.58 360.00 A 176.00 176.00 0 1 1 408.42 360.00 L 373.78 340.00 A 136.00 136.00 0 1 0 138.22 340.00 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Master Outer Circular Dial Badge (r=232, crisp single-pass anti-aliased edge) -->
+  <circle cx="256" cy="256" r="232" fill="url(#dialBg)"/>
+
+  <!-- Clipped Interior Instrument Layers -->
+  <g clip-path="url(#dialInnerClip)">
+    <circle cx="256" cy="254" r="216" fill="url(#dialGlow)"/>
+
+    <!-- Soft Neon Speedometer Arc Glow -->
+    <g filter="url(#neonBlur)" opacity="0.46">
+      <path d="M 103.58 360.00 A 176.00 176.00 0 1 1 408.42 360.00 L 373.78 340.00 A 136.00 136.00 0 1 0 138.22 340.00 Z" fill="url(#arcGradLeft)"/>
+      <path d="M 103.58 360.00 A 176.00 176.00 0 1 1 408.42 360.00 L 373.78 340.00 A 136.00 136.00 0 1 0 138.22 340.00 Z" fill="url(#arcGradRight)" mask="url(#rightHalfMask)"/>
+    </g>
+
+    <!-- Subtle Radial Scale Ticks -->
+    <line x1="160.74" y1="327.00" x2="150.34" y2="333.00" stroke="#7DD3FC" stroke-opacity="0.58" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="146.00" y1="272.00" x2="134.00" y2="272.00" stroke="#7DD3FC" stroke-opacity="0.58" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="160.74" y1="217.00" x2="150.34" y2="211.00" stroke="#7DD3FC" stroke-opacity="0.58" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="201.00" y1="176.74" x2="195.00" y2="166.34" stroke="#7DD3FC" stroke-opacity="0.58" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="256.00" y1="162.00" x2="256.00" y2="150.00" stroke="#7DD3FC" stroke-opacity="0.58" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="366.00" y1="272.00" x2="378.00" y2="272.00" stroke="#7DD3FC" stroke-opacity="0.58" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="351.26" y1="327.00" x2="361.66" y2="333.00" stroke="#7DD3FC" stroke-opacity="0.58" stroke-width="5.5" stroke-linecap="round"/>
+
+    <!-- Crisp Iconic 240° Ookla Speedtest Arc -->
+    <g clip-path="url(#arcShapeClip)">
+      <rect x="60" y="70" width="400" height="330" fill="url(#arcGradLeft)"/>
+      <rect x="60" y="70" width="400" height="330" fill="url(#arcGradRight)" mask="url(#rightHalfMask)"/>
+    </g>
+
+    <!-- High-Speed Needle (-45° Upper-Right) with Soft Cyan Glow -->
+    <g transform="translate(256.0 272.0) rotate(-45)">
+      <path d="M -28.00 16.70 L -28.00 -16.70 Q -28.00 -20.50 -24.21 -20.21 L 110.21 -9.79 Q 114.00 -9.50 114.00 -5.70 L 114.00 5.70 Q 114.00 9.50 110.21 9.79 L -24.21 20.21 Q -28.00 20.50 -28.00 16.70 Z" fill="#38BDF8" opacity="0.40" filter="url(#needleBlur)"/>
+      <path d="M -28.00 16.70 L -28.00 -16.70 Q -28.00 -20.50 -24.21 -20.21 L 110.21 -9.79 Q 114.00 -9.50 114.00 -5.70 L 114.00 5.70 Q 114.00 9.50 110.21 9.79 L -24.21 20.21 Q -28.00 20.50 -28.00 16.70 Z" fill="url(#needleGrad)"/>
+    </g>
+  </g>
+
+  <!-- Crisp Outer Bezel Rim (strictly inside r=232: 229 + 2.25 = 231.25 < 232) -->
+  <circle cx="256" cy="256" r="229" fill="none" stroke="url(#rimGrad)" stroke-width="4.5"/>
+</svg>
