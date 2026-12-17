@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="hsbcTop" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EE0B1F"/>
+      <stop offset="100%" stop-color="#D60011"/>
+    </linearGradient>
+    <linearGradient id="hsbcBottom" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DB0011"/>
+      <stop offset="100%" stop-color="#B5000E"/>
+    </linearGradient>
+    <linearGradient id="hsbcLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EA061A"/>
+      <stop offset="100%" stop-color="#C4000F"/>
+    </linearGradient>
+    <linearGradient id="hsbcRight" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EA061A"/>
+      <stop offset="100%" stop-color="#C4000F"/>
+    </linearGradient>
+    <filter id="hsbcShadow" x="-8%" y="-18%" width="116%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#520007" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#hsbcShadow)">
+    <!-- Solid white inner square inset 0.8px: zero diagonal gaps, zero outer halo -->
+    <rect x="138.8" y="138.8" width="234.4" height="234.4" fill="#FFFFFF"/>
+    <!-- 4 Official HSBC Red Triangles (exact 2:1 hexagon) -->
+    <polygon points="138,138 374,138 256,256" fill="url(#hsbcTop)"/>
+    <polygon points="138,374 374,374 256,256" fill="url(#hsbcBottom)"/>
+    <polygon points="20,256 138,138 138,374" fill="url(#hsbcLeft)"/>
+    <polygon points="492,256 374,138 374,374" fill="url(#hsbcRight)"/>
+  </g>
+</svg>
