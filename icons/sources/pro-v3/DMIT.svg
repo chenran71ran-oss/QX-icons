@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img">
   <title>DMIT</title>
-  <rect x="6" y="6" width="500" height="500" rx="114" ry="114" fill="#0E0D13"/>
+  <rect x="6" y="6" width="500" height="500" rx="114" ry="114" fill="#16151B"/>
   <g transform="translate(-103.80 -102.40) scale(1.4000)" fill="#FFFFFF">
     <path fill-rule="evenodd" d="M106 176h86a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12h-86a12 12 0 0 1-12-12v-22a12 12 0 0 1 12-12zm4 15v16h78v-16h-78z"/>
     <circle cx="177" cy="199" r="5.5"/>
