@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img">
+  <title>DMIT Server</title>
+  <defs>
+    <mask id="cut3a">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <circle cx="122" cy="126" r="18" fill="#000000"/>
+      <rect x="296" y="114" width="92" height="24" rx="12" fill="#000000"/>
+      <circle cx="122" cy="256" r="18" fill="#000000"/>
+      <rect x="296" y="244" width="92" height="24" rx="12" fill="#000000"/>
+      <circle cx="122" cy="386" r="18" fill="#000000"/>
+      <rect x="296" y="374" width="92" height="24" rx="12" fill="#000000"/>
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#cut3a)">
+    <rect x="56" y="82" width="400" height="88" rx="44"/>
+    <rect x="56" y="212" width="400" height="88" rx="44"/>
+    <rect x="56" y="342" width="400" height="88" rx="44"/>
+  </g>
+</svg>
