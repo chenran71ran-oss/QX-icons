@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img">
+  <title>Danmaku</title>
+  <defs>
+    <!-- Smooth Apple-studio rounded speech-bubble silhouette -->
+    <path id="bubbleShape" d="M 128 64 L 384 64 A 92 92 0 0 1 476 156 L 476 302 A 92 92 0 0 1 384 394 L 206 394 C 174 394 134 426 102 442 Q 82 452 88 430 C 95 405 84 388 66.4 370.4 A 92 92 0 0 1 36 302 L 36 156 A 92 92 0 0 1 128 64 Z"/>
+    <clipPath id="bubbleClip">
+      <use href="#bubbleShape"/>
+    </clipPath>
+
+    <!-- Crisp Sky-Cerulean Studio Gradient (B1) -->
+    <radialGradient id="bubbleGrad" cx="256" cy="236" r="290" fx="154" fy="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="28%" stop-color="#0EA5E9"/>
+      <stop offset="68%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </radialGradient>
+
+    <!-- Directional depth overlay -->
+    <linearGradient id="bubbleDepth" x1="76" y1="68" x2="444" y2="424" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.22"/>
+      <stop offset="46%" stop-color="#0EA5E9" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0C4A6E" stop-opacity="0.30"/>
+    </linearGradient>
+
+    <!-- Soft top-left specular sheen -->
+    <radialGradient id="bubbleGloss" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#F0F9FF" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#7DD3FC" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Subtle inset rim highlight -->
+    <linearGradient id="bubbleRim" x1="68" y1="64" x2="446" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.80"/>
+      <stop offset="40%" stop-color="#7DD3FC" stop-opacity="0.30"/>
+      <stop offset="72%" stop-color="#0369A1" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0C4A6E" stop-opacity="0.50"/>
+    </linearGradient>
+
+    <!-- Subtle elevation shadow for flying danmaku bars -->
+    <filter id="barShadow" x="-15%" y="-20%" width="130%" height="150%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#082F49" flood-opacity="0.30"/>
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.4" flood-color="#082F49" flood-opacity="0.20"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#bubbleClip)">
+    <!-- 1. Base Sky-Cerulean Bubble -->
+    <use href="#bubbleShape" fill="url(#bubbleGrad)"/>
+    <use href="#bubbleShape" fill="url(#bubbleDepth)"/>
+
+    <!-- 2. Top-Left Studio Specular Gloss -->
+    <ellipse cx="176" cy="128" rx="150" ry="76" transform="rotate(-22 176 128)" fill="url(#bubbleGloss)"/>
+
+    <!-- 3. Inner Studio Rim Highlight -->
+    <use href="#bubbleShape" fill="none" stroke="url(#bubbleRim)" stroke-width="9"/>
+
+    <!-- 4. Staggered Colorful Flying Danmaku Streams (White primary + Gold / Mint / Ice / Warm Apricot accents) -->
+    <g filter="url(#barShadow)">
+      <!-- Row 1: Pure white main stream + warm gold accent pill -->
+      <rect x="96" y="129" width="194" height="44" rx="22" fill="#FFFFFF"/>
+      <rect x="318" y="129" width="88" height="44" rx="22" fill="#FDE68A"/>
+
+      <!-- Row 2: Mint-emerald lead dot + pure white prominent stream -->
+      <rect x="110" y="207" width="44" height="44" rx="22" fill="#86EFAC"/>
+      <rect x="182" y="207" width="234" height="44" rx="22" fill="#FFFFFF"/>
+
+      <!-- Row 3: Ice-sky secondary stream + warm apricot trailing pill -->
+      <rect x="96" y="285" width="154" height="44" rx="22" fill="#BAE6FD" fill-opacity="0.96"/>
+      <rect x="278" y="285" width="108" height="44" rx="22" fill="#FDBA74"/>
+    </g>
+  </g>
+</svg>
