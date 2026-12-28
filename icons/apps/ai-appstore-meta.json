@@ -1,7 +1,7 @@
 {
   "source": "Apple iTunes Lookup API",
   "country": "us",
-  "synced_at": "2026-12-21T10:44:40.383931+00:00",
+  "synced_at": "2026-12-28T11:41:24.670272+00:00",
   "apps": {
     "Muse": {
       "trackId": 6760173601,
@@ -27,8 +27,8 @@
       "sellerName": "X Corp.",
       "bundleId": "ai.x.GrokApp",
       "trackViewUrl": "https://apps.apple.com/us/app/grok/id6670324846?uo=4",
-      "version": "1.4.77",
-      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/79/08/49/790849c8-5fc2-2e63-83b1-75046922cdfa/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg"
+      "version": "1.4.79",
+      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d3/c2/1b/d3c21b38-e64c-29a7-0779-da58cd980db0/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg"
     },
     "Cue": {
       "trackId": 6808613358,
@@ -45,8 +45,8 @@
       "sellerName": "X Corp.",
       "bundleId": "co.anysphere.sand",
       "trackViewUrl": "https://apps.apple.com/us/app/grok-bot/id6794501026?uo=4",
-      "version": "1.32.0",
-      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/07/c3/ac/07c3ac63-bf73-d11c-608d-84b09903a0c5/app-0-0-1x_U007epad-0-0-0-1-0-0-0-85-220.png/512x512bb.jpg"
+      "version": "1.34.0",
+      "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/27/a8/d5/27a8d53c-df97-7ca5-6ebd-2850badabc86/app-0-0-1x_U007epad-0-0-0-1-0-0-0-85-220.png/512x512bb.jpg"
     }
   }
 }
